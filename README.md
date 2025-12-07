@@ -1,4 +1,5 @@
 # zsh-rmhist
+![ZSH Logo](images/zsh-logo.png)
 
 A safe and extensible **Zsh history cleaner** featuring:
 
@@ -10,6 +11,7 @@ A safe and extensible **Zsh history cleaner** featuring:
 - ⚡ Pure Zsh, zero external dependencies
 
 Perfect for cleaning accidental secrets, API tokens, SSH commands, or any sensitive content from your Zsh history.
+![Terminal Icon](images/terminal-dark.png)
 
 ---
 
@@ -104,6 +106,7 @@ If multiple Zsh terminals are open, another shell could rewrite history after cl
 Always run a dry-run for complex patterns.
 
 The script only modifies the file pointed by $HISTFILE.
+![Linux Tux](images/linux-tux.png)
 
 🤝 Contributing
 PRs are welcome!

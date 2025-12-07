@@ -1,123 +1,147 @@
-# zsh-rmhist
-![ZSH Logo](images/zsh-logo.png)
+<p align="center">
+  <img src="images/zsh-logo.png" width="110" />
+  <img src="images/terminal-dark.png" width="110" />
+  <img src="images/linux-tux.png" width="110" />
+</p>
 
-A safe and extensible **Zsh history cleaner** featuring:
+<h1 align="center">zsh-rmhist</h1>
 
-- 🧹 Remove entries by **string match**
-- 🔍 Remove entries by **line number**
-- 🧪 **Dry-run mode** (preview without modifying anything)
-- ♻️ **Automatic rotating backups**
-- 🔄 Reloads history into the active Zsh session
-- ⚡ Pure Zsh, zero external dependencies
-
-Perfect for cleaning accidental secrets, API tokens, SSH commands, or any sensitive content from your Zsh history.
-![Terminal Icon](images/terminal-dark.png)
+<p align="center">
+  A safe and extensible Zsh history cleaner with pattern deletion, line deletion,<br>
+  dry-run mode, automatic rotating backups, and zero dependencies.
+</p>
 
 ---
 
-## 🚀 Features
+# 🚀 Features
 
-### ✔ Delete by string
+### • Delete by string
 ```bash
 rmhist "password"
-✔ Delete multiple patterns
-bash
-Copier le code
+```
+
+### • Delete multiple patterns
+```bash
 rmhist "token=" "ssh root@" "curl https://"
-✔ Delete by line number
-bash
-Copier le code
+```
+
+### • Delete by line number
+```bash
 rmhist -l 21097
-✔ Dry-run mode (safe preview)
-bash
-Copier le code
+```
+
+### • Dry-run preview mode (no changes applied)
+```bash
 rmhist -n "password"
 rmhist -n -l 10545
-✔ Automatic backups
+```
+
+### • Automatic backups
 Backups are created under:
 
-bash
-Copier le code
+```
 ~/.zsh_history_backups/
-Only the 10 most recent backups are kept (configurable).
+```
 
-✔ Reloads Zsh history seamlessly
-After each cleanup, the script automatically runs:
+Only the **10 most recent** backups are kept (configurable).
 
-bash
-Copier le code
+### • Auto-reload Zsh history
+After each cleanup:
+
+```bash
 fc -R ~/.zsh_history
-Your current shell session stays in sync.
+```
 
-📦 Installation
-1. Clone the repository
-bash
-Copier le code
+Your session always stays in sync.
+
+---
+
+# 📦 Installation
+
+### 1️⃣ Clone the repository
+```bash
 git clone https://github.com/<YOUR_USERNAME>/zsh-rmhist.git
 cd zsh-rmhist
-2. Install the script
-bash
-Copier le code
+```
+
+### 2️⃣ Install the script
+```bash
 mkdir -p ~/scripts
 cp rmhist ~/scripts/
 chmod +x ~/scripts/rmhist
-3. Add alias to .zshrc
-zsh
-Copier le code
+```
+
+### 3️⃣ Add alias to `.zshrc`
+```bash
 alias rmhist="$HOME/scripts/rmhist"
-Reload:
+```
 
-bash
-Copier le code
+Reload Zsh:
+```bash
 source ~/.zshrc
-🧪 Usage Examples
-Delete entries containing a string
-bash
-Copier le code
+```
+
+---
+
+# 🧪 Usage Examples
+
+### Delete entries containing a string
+```bash
 rmhist "curl https://api"
-Delete a line by number
-bash
-Copier le code
+```
+
+### Delete a specific line (by number)
+```bash
 rmhist -l 1287
-Preview only (no changes)
-bash
-Copier le code
+```
+
+### Preview (safe mode)
+```bash
 rmhist -n "password"
-rmhist -n -l 21097
-Full help
-bash
-Copier le code
-rmhist --help
-📁 Backup Rotation
-Backups are stored inside:
+```
 
-bash
-Copier le code
-~/.zsh_history_backups/
-Example backup:
+### Show help
+```bash
+rmhist --help"
+```
 
-Copier le code
+---
+
+# 📁 Backup Rotation
+
+Example backup file:
+```
 zsh_history.20251207-145320
-Older backups are deleted automatically to keep only MAX_BACKUPS (default: 10).
+```
 
-🛡️ Safety Notes
-If multiple Zsh terminals are open, another shell could rewrite history after cleanup.
+Backups are rotated automatically; only recent files are kept.
 
-Always run a dry-run for complex patterns.
+---
 
-The script only modifies the file pointed by $HISTFILE.
-![Linux Tux](images/linux-tux.png)
+# 🛡️ Safety Notes
 
-🤝 Contributing
-PRs are welcome!
-Ideas for future enhancements:
+- Multiple Zsh terminals may rewrite history while editing.  
+- Always use **dry-run mode** for wide or sensitive patterns.  
+- Only the file pointed to by `$HISTFILE` is modified.  
+- The history of your active session is reloaded automatically.
 
-fuzzy matching
+---
 
-regex modes
+# 🤝 Contributing
 
-interactive UI
+Pull requests are welcome.
 
-protected keywords
+Possible enhancements:
 
-restore command from backup
+- Fuzzy pattern matching  
+- Regex engine  
+- Interactive UI  
+- Protected keywords  
+- Direct restore from backups  
+
+---
+
+# 📜 License
+
+This project is licensed under the MIT License.  
+See the **LICENSE** file for full details.

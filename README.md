@@ -13,6 +13,19 @@
 
 ---
 
+# 🌍 Multilingual Versions
+
+This project provides **two separate command-line tools**:
+
+| Script        | Language  | Description |
+|--------------|-----------|-------------|
+| `rmhist`     | English 🇬🇧 | Main / official version |
+| `rmhist-fr`  | French 🇫🇷  | Full French version (help + messages) |
+
+Both scripts share the exact same features and behavior.
+
+---
+
 # 🚀 Features
 
 ### • Delete by string

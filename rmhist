@@ -15,32 +15,31 @@ CUSTOM_HISTFILE=""
 
 print_usage() {
   cat <<'EOF'
-Usage : rmhist [options] <pattern>
+Usage: rmhist [options] <pattern>
 
-Supprime des entrées de l'historique Zsh.
+Remove entries from Zsh history.
 
-Modes principaux :
-  rmhist "string"        Supprime toutes les lignes contenant "string"
-  rmhist -l N            Supprime la ligne N du fichier d'historique
-  rmhist -n "string"     Affiche les lignes qui seraient supprimées (dry-run)
-  rmhist -n -l N         Affiche la ligne N qui serait supprimée
+Main modes:
+  rmhist "string"        Remove all lines containing "string"
+  rmhist -l N            Remove line N from the history file
+  rmhist -n "string"     Show lines that would be removed (dry-run)
+  rmhist -n -l N         Show line N that would be removed
 
-Options :
-  -n, --dry-run          Ne fait aucune modification, affiche seulement
-  -l, --line N           Cible une ligne précise par numéro (NR du fichier)
-  -f, --file FICHIER     Utiliser un autre fichier d'historique
-  -h, --help             Affiche cette aide
+Options:
+  -n, --dry-run          Do not modify anything, only print matches
+  -l, --line N           Target a specific line number (NR in file)
+  -f, --file FILE        Use an alternate history file
+  -h, --help             Show this help
 
-Notes :
-  - Les numéros de ligne (-l) sont ceux du fichier $HISTFILE (NR awk),
-    pas forcément exactement les mêmes que ceux affichés par `history`
-    si tu as déjà fait des nettoyages.
-  - Un backup rotatif est créé dans : $HOME/.zsh_history_backups
+Notes:
+  - Line numbers (-l) refer to the file $HISTFILE (awk NR),
+    not necessarily the same as `history` output if you already cleaned things.
+  - A rotating backup is created in: $HOME/.zsh_history_backups
 EOF
 }
 
 # ==============================
-#  Parsing des options
+#  Option parsing
 # ==============================
 zmodload zsh/zutil
 
@@ -52,7 +51,7 @@ zparseopts -D -E \
   {n,-dry-run}=opt_dry \
   {l,-line}:=opt_line \
   {f,-file}:=opt_file || {
-    echo "Erreur : options invalides." >&2
+    echo "Error: invalid options." >&2
     print_usage
     exit 1
 }
@@ -74,17 +73,17 @@ if (( ${#opt_file} )); then
   HISTFILE="${opt_file[2]}"
 fi
 
-# Récupérer les arguments restants (après options)
+# Remaining args (after options)
 shift $(( OPTIND - 1 ))
 
 if [[ -z "$LINE_TO_DELETE" && $# -lt 1 ]]; then
-  echo "Erreur : il faut fournir un pattern ou une ligne (-l N)." >&2
+  echo "Error: you must provide a pattern or a line number (-l N)." >&2
   print_usage
   exit 1
 fi
 
 if [[ -n "$LINE_TO_DELETE" && $# -gt 0 ]]; then
-  echo "Erreur : soit tu donnes un pattern, soit une ligne (-l), pas les deux." >&2
+  echo "Error: either provide a pattern or a line number (-l), not both." >&2
   print_usage
   exit 1
 fi
@@ -94,12 +93,12 @@ if [[ -z "$LINE_TO_DELETE" ]]; then
 fi
 
 if [[ ! -f "$HISTFILE" ]]; then
-  echo "Erreur : fichier d'historique introuvable : $HISTFILE" >&2
+  echo "Error: history file not found: $HISTFILE" >&2
   exit 1
 fi
 
 # ==============================
-#  Fonctions backup & rotation
+#  Backup & rotation
 # ==============================
 make_backup() {
   mkdir -p -- "$BACKUP_DIR"
@@ -107,29 +106,29 @@ make_backup() {
   ts="$(date +%Y%m%d-%H%M%S)"
   backup_file="$BACKUP_DIR/zsh_history.$ts"
   cp -- "$HISTFILE" "$backup_file"
-  echo "✅ Backup créé : $backup_file"
+  echo "✅ Backup created: $backup_file"
 
-  # Rotation : garder seulement les $MAX_BACKUPS plus récents
+  # Rotation: keep only the $MAX_BACKUPS most recent backups
   local -a backups sorted
   backups=( "$BACKUP_DIR"/zsh_history.*(N) )
 
   (( ${#backups[@]} == 0 )) && return 0
 
-  # On trie par nom décroissant (timestamp dans le nom => OK)
+  # Sort by name descending (timestamp in name => OK)
   IFS=$'\n' sorted=($(printf '%s\n' "${backups[@]}" | sort -r))
   unset IFS
 
   if (( ${#sorted[@]} > MAX_BACKUPS )); then
     local to_delete=( "${sorted[@]:$MAX_BACKUPS}" )
     for old in "${to_delete[@]}"; do
-      echo "🗑️  Suppression ancien backup : $old"
+      echo "🗑️  Removing old backup: $old"
       rm -f -- "$old" || true
     done
   fi
 }
 
 # ==============================
-#  Traitement dry-run / réel
+#  Dry-run / actual processing
 # ==============================
 
 tmp_file="$(mktemp)"
@@ -139,12 +138,12 @@ cleanup() {
 trap cleanup EXIT
 
 if [[ -n "$LINE_TO_DELETE" ]]; then
-  # -------- Mode par numéro de ligne --------
+  # -------- Line-number mode --------
   if $DRY_RUN; then
-    echo "🔎 Dry-run : lignes qui seraient supprimées dans $HISTFILE :"
+    echo "🔎 Dry-run: line that would be removed from $HISTFILE:"
     awk -v n="$LINE_TO_DELETE" '
       NR == n {
-        printf("SUPPRIMER [NR=%d]: %s\n", NR, $0);
+        printf("REMOVE [NR=%d]: %s\n", NR, $0);
       }
     ' "$HISTFILE"
     exit 0
@@ -155,12 +154,12 @@ if [[ -n "$LINE_TO_DELETE" ]]; then
     ' "$HISTFILE" > "$tmp_file"
   fi
 else
-  # -------- Mode par pattern --------
+  # -------- Pattern mode --------
   if $DRY_RUN; then
-    echo "🔎 Dry-run : lignes contenant \""$PATTERN"\" dans $HISTFILE :"
+    echo "🔎 Dry-run: lines containing \""$PATTERN"\" in $HISTFILE:"
     awk -v pat="$PATTERN" '
       index($0, pat) > 0 {
-        printf("SUPPRIMER [NR=%d]: %s\n", NR, $0);
+        printf("REMOVE [NR=%d]: %s\n", NR, $0);
       }
     ' "$HISTFILE"
     exit 0
@@ -172,10 +171,10 @@ else
   fi
 fi
 
-# Remplace le fichier d'historique
+# Replace history file
 mv -- "$tmp_file" "$HISTFILE"
 
-# Recharge l'historique dans la session Zsh courante
+# Reload history into current Zsh session
 fc -R "$HISTFILE"
 
-echo "✅ Historique mis à jour et rechargé depuis : $HISTFILE"
+echo "✅ History updated and reloaded from: $HISTFILE"
